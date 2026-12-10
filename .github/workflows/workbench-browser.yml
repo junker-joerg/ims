@@ -14,7 +14,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  browser:
+  browser-shard:
+    name: Browser shard ${{ matrix.shard }}/3
+    # Fresh Windows runners isolate the browser and local server for each shard.
+    # Keep one worker per runner: these cases include expensive model runs.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
@@ -38,13 +45,27 @@ jobs:
       - name: Build current frontend
         run: npm.cmd run build --prefix frontend
       - name: Exercise workbench and existing model evidence in real Chromium
-        run: npm.cmd run test:browser --prefix frontend
+        run: npm.cmd run test:browser --prefix frontend -- --shard=${{ matrix.shard }}/3
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: IMS-Browser-${{ github.sha }}
+          name: IMS-Browser-${{ github.sha }}-shard-${{ matrix.shard }}
           path: |
             .tmp-pr-ap2/browser-report.json
             .tmp-pr-ap2/browser-results
           if-no-files-found: error
           retention-days: 30
+
+
+  browser:
+    # Preserve the existing required-check name. A skipped, failed or cancelled
+    # shard must never count as a successful browser gate.
+    if: ${{ always() }}
+    needs: browser-shard
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require all browser shards to pass
+        env:
+          BROWSER_RESULT: ${{ needs.browser-shard.result }}
+        run: test "$BROWSER_RESULT" = success
