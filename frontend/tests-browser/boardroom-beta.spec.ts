@@ -5,6 +5,7 @@ test("CSO/F1: consult, recommend, decide separately and review all five departme
   await page.getByRole("link",{name:"Vorstandssaal öffnen"}).click();
   await expect(page).toHaveURL(/\/boardroom\/$/);
   await page.getByLabel("Mein Modellversicherer").selectOption("2012");
+  await page.locator("#decision-plates [data-role=CFO]").click();
   await page.getByRole("button",{name:"Zum CSO-Büro · F1"}).click();
   await expect(page.getByRole("heading",{name:"CSO-Büro: Kfz-Produkt und Vertrieb"})).toBeFocused();
   await expect(page.locator("#office-context")).toContainText("Allianz (Modell)");
@@ -15,6 +16,7 @@ test("CSO/F1: consult, recommend, decide separately and review all five departme
   await page.getByLabel("Meine Empfehlung").selectOption("0");
   await page.getByLabel("Mein Hauptargument").selectOption("margin");
   await page.getByRole("button",{name:"Empfehlung mit nach oben nehmen"}).click();
+  await expect(page.locator("#decision-plates [data-role=CFO]")).toHaveAttribute("aria-pressed","true");
   await expect(page.locator("#recommendation-summary")).toContainText("Abwarten. Marge und Budget schützen.");
   await expect(page.getByRole("button",{name:"Beschluss fassen"})).toBeDisabled();
   await page.getByRole("radio",{name:/Festpreis vorbereiten/}).check();
@@ -46,4 +48,25 @@ test("narrow viewport: CSO office remains readable and retains selected AXA with
   await page.getByRole("button",{name:"Ohne Empfehlung zurück"}).click();
   await expect(page.locator("#recommendation-summary")).toBeHidden();
   await expect(page.getByLabel("Mein Modellversicherer")).toHaveValue("2011");
+  await expect(page.locator("#decision-plates [aria-pressed=true]")).toHaveCount(0);
+});
+
+test("F1 consultation neither changes a pending vote nor assigns a missing board seat", async ({page}) => {
+  await page.goto("/boardroom/");
+  await page.getByRole("radio",{name:/Festpreis vorbereiten/}).check();
+  await page.getByRole("button",{name:"Zum CSO-Büro · F1"}).click();
+  await page.getByLabel("Meine Empfehlung").selectOption("0");
+  await page.getByLabel("Mein Hauptargument").selectOption("rival");
+  await page.getByRole("button",{name:"Empfehlung mit nach oben nehmen"}).click();
+  await expect(page.locator("#recommendation-summary")).toContainText("Abwarten");
+  await expect(page.getByRole("radio",{name:/Festpreis vorbereiten/})).toBeChecked();
+  await expect(page.getByRole("button",{name:"Beschluss fassen"})).toBeDisabled();
+  await expect(page.locator("#decision-plates [aria-pressed=true]")).toHaveCount(0);
+
+  await page.locator("#decision-plates [data-role=CIO]").click();
+  await page.getByRole("button",{name:"Zum CSO-Büro · F1"}).click();
+  await page.getByRole("button",{name:"Ohne Empfehlung zurück"}).click();
+  await expect(page.locator("#decision-plates [data-role=CIO]")).toHaveAttribute("aria-pressed","true");
+  await expect(page.getByRole("radio",{name:/Festpreis vorbereiten/})).toBeChecked();
+  await expect(page.locator("#recommendation-summary")).toContainText("Abwarten");
 });

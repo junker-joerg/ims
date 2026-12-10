@@ -65,7 +65,6 @@ function officeStage(open){
 q("open-office").addEventListener("click",()=>{
  const {id,rival}=currentChoice();
  const brief=officeBriefing(id,pilot);
- role="CSO";q("role-text").textContent=roleText[role];update();
  q("office-context").textContent=names[id]+" (Modell) · vor dem Januar-Beschluss";
  q("office-price").textContent="Im letzten Modellstand lag unser Preis bei "+brief.current+" MW. Zur Wahl steht ein Festpreis von "+brief.proposed+" MW ab Juni. Vorbereitung: einmalig "+brief.budget+" MW im Januar.";
  q("office-rival").textContent="Für "+names[rival]+" sind Abwarten und ein eigener Festpreis denkbare Reaktionen. Beides sind Annahmen, keine Informationen über seine Absicht.";
