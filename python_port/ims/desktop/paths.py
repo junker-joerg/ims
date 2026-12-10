@@ -9,6 +9,12 @@ def resource_root() -> Path:
     """Repository in development, immutable resources in a frozen bundle."""
     if getattr(sys, "frozen", False):
         return Path(sys._MEIPASS) / "resources"
+    configured = os.environ.get("IMS_RESOURCE_ROOT")
+    if configured:
+        root = Path(configured).expanduser().resolve(strict=True)
+        if not root.is_dir():
+            raise ValueError("IMS_RESOURCE_ROOT muss ein Ordner sein.")
+        return root
     return Path(__file__).resolve().parents[3]
 
 

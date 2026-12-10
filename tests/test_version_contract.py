@@ -75,7 +75,10 @@ def test_release_check_detects_stale_frontend_before_build(tmp_path):
 
 def test_windows_release_order_and_limits():
     assert windows_file_version("2.0.0-alpha.4") == "2.0.0.4"
+    assert windows_file_version("2.0.0-beta.1") == "2.0.0.32769"
+    assert windows_file_version("2.0.0-alpha.32767") == "2.0.0.32767"
+    assert windows_file_version("2.0.0-beta.32766") == "2.0.0.65534"
     assert windows_file_version("2.0.0") == "2.0.0.65535"
-    for invalid in ("2.0-alpha.3", "02.0.0-alpha.3", "2.0.0-alpha.65536", "65536.0.0-alpha.3"):
+    for invalid in ("2.0-alpha.3", "02.0.0-alpha.3", "2.0.0-alpha.32768", "2.0.0-alpha.65536", "2.0.0-beta.32767", "65536.0.0-alpha.3"):
         with pytest.raises(ValueError):
             windows_file_version(invalid)

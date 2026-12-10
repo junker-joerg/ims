@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="IMS-Schocks: Ein Kfz-Marktexperiment aus dem Vorstandssaal."><title>IMS-Schocks · Vorstandssaal</title><link rel="stylesheet" href="./style.css"><script defer src="./runs.js"></script><script defer src="./scenario-clock.js"></script><script defer src="./insights.js"></script><script defer src="./roster.js"></script><script defer src="./office.js"></script><script defer src="./board.js"></script></head>
+<body><main>
+<header class="mast"><b>IMS–SCHOCKS</b><span><a href="/">Zur IMS-Workbench</a> <i> / </i> IMS 2.0 beta.1</span></header>
+<h1 class="sr">Vorstandssaal</h1>
+<div id="room-stage">
+<section id="decision-room" aria-label="Rolle wählen" class="scene">
+<img src="./vorstandssaal.webp" width="1672" height="941" alt="Blick in den Vorstandssaal. Auf der Leinwand: Eilmeldung, ein neuer Kfz-Anbieter tritt in den Markt ein. Fiktives Planspiel.">
+<div class="scene-note">PLAN­SPIEL <span>01</span> · ROLLE WÄHLEN</div>
+<button id="open-office" type="button" class="office-entry">Zum CSO-Büro · F1</button>
+<div class="company-picker"><label for="company">Mein Modellversicherer</label>
+<select id="company" form="decision"><option value="2011">AXA (Modell)</option><option value="2012">Allianz (Modell)</option></select></div>
+<div class="table-plates" id="decision-plates" role="group" aria-label="Perspektive für die Sitzung"></div>
+<div class="table-caption">Fiktive Rollen · Keine realen Beschlüsse</div></section>
+<section id="review-room" class="morning-scene" aria-labelledby="review-title" hidden>
+<img src="./vorstandssaal-morgen.webp" width="1672" height="941" decoding="async" alt="Derselbe Vorstandssaal am Morgen, jetzt mit Sonnenlicht von rechts.">
+<div class="morning-caption"><span>AM NÄCHSTEN MORGEN</span>
+<h2 id="review-title" tabindex="-1">Wie hätten unterschiedliche Entscheidungen gewirkt?</h2></div>
+<div class="projector" aria-label="Analysen auf der Leinwand">
+<div class="projection-content" aria-live="polite" aria-atomic="true">
+<p class="projection-kicker" id="projection-kicker">CEO · 1 von 5</p>
+<h3 id="projection-title"></h3>
+<div id="projection-metrics" class="projection-metrics"></div>
+<p id="projection-insight" class="projection-insight"></p>
+</div>
+<figure class="projection-chart" aria-labelledby="projection-chart-title"><figcaption id="projection-chart-title"></figcaption><div id="projection-graph"></div><div class="projection-key" id="projection-chart-key"></div></figure>
+<nav class="projection-nav" aria-label="Analysen wechseln">
+<button id="slide-prev" type="button" aria-label="Vorherige Analyse" title="Vorherige Analyse">←</button>
+<button id="slide-next" type="button" aria-label="Nächste Analyse" title="Nächste Analyse">→</button>
+</nav>
+</div>
+<div class="table-plates" id="review-plates" role="group" aria-label="Ressortanalyse direkt wählen"></div>
+<div class="table-caption">Fiktive Rollen · Keine realen Beschlüsse</div>
+<button class="return-to-decision" type="button" id="reset">Neuer Beschluss</button>
+</section>
+</div>
+<section id="office" class="office card" aria-labelledby="office-title" hidden>
+<header class="office-header"><div><p class="label">EINE ETAGE TIEFER · F1</p>
+<h2 id="office-title" tabindex="-1">CSO-Büro: Kfz-Produkt und Vertrieb</h2>
+<p id="office-context"></p></div><button id="office-back" type="button">Ohne Empfehlung zurück</button></header>
+<div class="office-brief">
+<section><h3>F1 · Kfz-Produkt</h3><dl id="office-figures"></dl>
+<p id="office-price"></p></section>
+<section><h3>F1 · Vertrieb</h3>
+<p>Der neue Anbieter wird im Juni erwartet. Wir kennen die Reaktion des Konkurrenten nicht.</p>
+<p id="office-rival"></p><p class="fine">Bestand und Beiträge: letzter abgeschlossener Modellstand, noch vor der Januarsitzung. Keine Ergebnisse aus der Zukunft.</p></section></div>
+<form id="office-form" class="office-form">
+<label>Meine Empfehlung<select name="recommendation" required><option value="">Bitte wählen</option><option value="0">Abwarten</option><option value="1">Festpreis vorbereiten</option></select></label>
+<label>Mein Hauptargument<select name="reason" required><option value="">Bitte wählen</option><option value="margin">Marge und Budget schützen</option><option value="retention">Bestand gegen den Markteintritt verteidigen</option><option value="rival">Reaktion des Konkurrenten abwarten</option></select></label>
+<button type="submit" class="primary">Empfehlung mit nach oben nehmen</button>
+</form>
+</section>
+<div class="agenda" id="meeting-agenda">
+<section class="card" aria-labelledby="discussion-title">
+<div class="label">02 <span>·</span> BRIEFING</div>
+<h2 id="discussion-title">Diskussion</h2>
+<p class="brief"><b id="meeting-month">Vorstandssitzung im Januar.</b> <span id="case-brief">Der Markteintritt wird für Juni erwartet. Wir können abwarten oder heute einen Festpreis vorbereiten, der erst beim Eintritt greift. Die Reaktion des Konkurrenten ist unbekannt.</span></p>
+<p class="fine">Monate im fiktiven Planspielkalender, keine Umrechnung der Modellläufe.</p>
+<p id="role-text" class="role-question" aria-live="polite">Wähle oben einen Sitz für deine Perspektive.</p>
+</section>
+<section class="card" aria-labelledby="decision-title">
+<div class="label">03 <span>·</span> BESCHLUSS</div>
+<h2 id="decision-title">Diskussion zur Entscheidung</h2>
+<form id="decision">
+
+<fieldset><legend>Wie reagieren wir?</legend>
+<label class="choice"><input name="strategy" type="radio" value="0" required><span><b>Abwarten</b><small>Keine neue Preismaßnahme, kein Maßnahmenbudget.</small></span></label>
+<label class="choice"><input name="strategy" type="radio" value="1" required><span><b>Festpreis vorbereiten</b><small id="offer">Fester Kfz-Preis ab Juni, einmaliges Budget im Januar.</small></span></label>
+</fieldset>
+<p id="recommendation-summary" class="role-question" aria-live="polite" hidden></p>
+<p id="decision-help" class="fine">Wähle zuerst einen Sitz und eine Strategie.</p>
+<button type="submit" class="primary" id="commit" disabled>Beschluss fassen</button>
+</form>
+</section>
+</div>
+<section class="card results" id="review" aria-labelledby="review-details-title" hidden>
+<div class="label">04 <span>·</span> AUSWERTUNG</div>
+<h2 id="review-details-title" class="sr">Auswertung im Detail</h2>
+<p id="summary"></p>
+<p class="fine projection-caption">Fünf Ressortanalysen · Mit dem Pfeil weiter oder ein Funktionsschild anklicken. Die Kurven zeigen einzelne Modellmonate; die Kennzahlen darüber summieren Januar bis Oktober.</p>
+<details id="comparison-detail"><summary>Vergleich und Quellen im Detail</summary>
+<p class="fine" id="pilot-details"></p>
+<p class="fine">Konzernkontext: <a href="https://www.axa.com/en/about-us/Legal-Information" target="_blank" rel="noopener noreferrer">AXA SA, Paris</a> und <a href="https://www.allianz.com/de/investor_relations/aktionaere/faq.html" target="_blank" rel="noopener noreferrer">Allianz SE, München</a>. Die Konzernsitze sind Hintergrundinformationen, keine Parameter dieser Modellläufe. Beitragsanteile beziehen sich ausschließlich auf den simulierten Kfz-Markt.</p>
+<p class="fine">Wir vergleichen deinen Beschluss mit Abwarten unter demselben Schock und derselben Rivalenstrategie. Beide Rivalenreaktionen sind Modellannahmen, keine Prognosen.</p>
+<div class="branches" id="branches"></div>
+<p class="fine"><span id="review-window">Kfz · Januar bis Oktober (Planspiel).</span> Ergebnis nach Kosten in Modellwährung, nicht Euro. Vier aus dem IMS-Archiv exportierte Referenzläufe; kein neuer Rechenlauf.</p>
+</details>
+</section>
+<footer>IMS–SCHOCKS · Fiktives Kfz-Planspiel</footer>
+</main></body></html>

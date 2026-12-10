@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ims-port"
-version = "2.0.0-alpha.11"
+version = "2.0.0-beta.1"
 description = "Schrittweise Python-Portierung des historischen IMS/ESS-Modells"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -29,7 +29,7 @@ pythonpath = ["."]
 addopts = "-q ../tests"
 
 [tool.setuptools]
-packages = ["ims", "ims.accounting", "ims.analysis", "ims.api", "ims.desktop", "ims.model", "ims.engine", "ims.io", "ims.strategies", "ims.market"]
+packages = ["ims", "ims.accounting", "ims.analysis", "ims.api", "ims.desktop", "ims.model", "ims.engine", "ims.io", "ims.strategies", "ims.market", "ims.ict"]
 
 [tool.setuptools.package-data]
 "ims.strategies" = ["profiles/*.json"]

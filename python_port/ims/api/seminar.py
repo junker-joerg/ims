@@ -21,15 +21,21 @@ from ims.strategies.seminar_capital import assumptions
 MAX_INPUT_BYTES = 16 * 1024 * 1024
 
 
-async def request_json(request) -> object:
+async def request_json_source(request) -> tuple[object, bytes]:
     parts, size = [], 0
     async for chunk in request.stream():
         size += len(chunk)
         if size > MAX_INPUT_BYTES: raise ContractError("$", "Seminarquelle überschreitet 16 MiB")
         parts.append(chunk)
     def reject_constant(value): raise ValueError("Nichtendlicher JSON-Wert")
-    try: return json.loads(b"".join(parts), parse_constant=reject_constant)
+    raw = b"".join(parts)
+    try: return json.loads(raw, parse_constant=reject_constant), raw
     except (ValueError, UnicodeDecodeError, RecursionError) as exc: raise ContractError("$", "Gültiges endliches JSON erforderlich") from exc
+
+
+async def request_json(request) -> object:
+    value, _ = await request_json_source(request)
+    return value
 
 
 def failed(exc: ContractError) -> dict:

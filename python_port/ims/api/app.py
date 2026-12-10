@@ -3863,6 +3863,9 @@ def create_app(
         if (dist_dir / "assets").is_dir():
             app.mount("/assets", StaticFiles(directory=dist_dir / "assets"), name="assets")
 
+        if (dist_dir / "boardroom").is_dir():
+            app.mount("/boardroom", StaticFiles(directory=dist_dir / "boardroom", html=True), name="boardroom")
+
         @app.get("/", response_model=None)
         def index() -> FileResponse | JSONResponse:
             return index_response()
@@ -4494,6 +4497,8 @@ def create_app(
     ]
     if (dist_dir / "assets").is_dir():
         routes.append(Mount("/assets", StaticFiles(directory=dist_dir / "assets"), name="assets"))
+    if (dist_dir / "boardroom").is_dir():
+        routes.append(Mount("/boardroom", StaticFiles(directory=dist_dir / "boardroom", html=True), name="boardroom"))
     return Starlette(routes=routes)
 
 

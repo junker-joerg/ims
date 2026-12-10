@@ -1,5 +1,7 @@
 """Bounded local common market API with fresh digest-guarded single-VU exports."""
 import json
+import os
+from pathlib import Path
 from threading import BoundedSemaphore
 
 from starlette.applications import Starlette
@@ -7,7 +9,8 @@ from starlette.concurrency import run_in_threadpool
 from starlette.responses import JSONResponse, Response
 from starlette.routing import Route
 
-from ims.api.seminar import failed, request_json
+from ims.api import market_result_store as archive
+from ims.api.seminar import failed, request_json, request_json_source
 from ims.market.contract import HORIZONS, INPUT_VERSION, MAX_COHORTS, MAX_VUS, RULE_PARAMETERS
 from ims.market.export import single_vu_workbook
 from ims.market.presets import CASES, workshop_case
@@ -20,10 +23,13 @@ from ims.market.shock_contract import INPUT_VERSION as SHOCK_VERSION
 from ims.market.shock_contract import validate as validate_shock
 from ims.market.shock_presets import build_case as build_shock_case
 from ims.market.shock_runner import calculate as shock_calculate
+from ims.release import VERSION
 from ims.strategies.modern_bridge import ContractError, exact
 
 
 def create_market_app() -> Starlette:
+    archive_env = os.environ.get("IMS_MARKET_RESULT_DB")
+    archive_path = Path(archive_env).absolute() if archive_env else None
     gate = BoundedSemaphore(1)
     headers = {"Cache-Control": "no-store"}
 
@@ -62,9 +68,31 @@ def create_market_app() -> Starlette:
         except (ContractError, ValueError, TypeError, KeyError, ArithmeticError, RecursionError) as exc:
             return JSONResponse(failed(exc if isinstance(exc, ContractError) else ContractError("$", str(exc))), status_code=422, headers=headers)
 
-    async def action(request):
+    def archive_error(message, status):
+        return JSONResponse(failed(ContractError("$", message)), status_code=status, headers=headers)
+
+    async def open_result(request):
+        if archive_path is None:
+            return archive_error("Privates Ergebnisarchiv nicht aktiviert", 404)
+        run_id = request.path_params["run_id"]
         try:
-            value = await request_json(request)
+            entry = await run_in_threadpool(archive.load, archive_path, run_id)
+        except archive.ArchiveError as exc:
+            return archive_error(str(exc), 503)
+        if entry is None:
+            return archive_error("Gespeicherter Lauf nicht gefunden", 404)
+        opening_source = request.url.path.endswith("/source.json")
+        return Response(entry.source if opening_source else entry.wire, media_type="application/json",
+                        headers={**headers, "X-IMS-Saved-Result": run_id, "X-IMS-Archive-Schema": archive.SCHEMA,
+                                 "X-IMS-Run-Release": entry.release,
+                                 "ETag": '"' + (entry.source_hash if opening_source else entry.result_digest) + '"'})
+
+    async def action(request):
+        saving = request.url.path.endswith("/calculate") and request.headers.get("x-ims-save-result") == "1"
+        if saving and archive_path is None:
+            return archive_error("Privates Ergebnisarchiv nicht aktiviert", 404)
+        try:
+            value, raw = await request_json_source(request) if saving else (await request_json(request), b"")
             exporting = request.url.path.endswith("/export.xlsx")
             if exporting:
                 exact(value, {"source_input", "insurer_id"}, "$")
@@ -98,7 +126,16 @@ def create_market_app() -> Starlette:
                         content = single_vu_workbook(result, value["insurer_id"])
                         return Response(content, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", headers={**reply, "Content-Disposition": f'attachment; filename="IMS-VU{value["insurer_id"]}-{result["content_digest"][:12]}.xlsx"'})
                     return Response(json.dumps(source, ensure_ascii=False, allow_nan=False).encode("utf-8"), media_type="application/json", headers={**reply, "Content-Disposition": f'attachment; filename="IMS-Modellmarkt-{result["content_digest"][:12]}.json"'})
-                return JSONResponse(wire_payload(result), headers=reply)
+                payload = JSONResponse(wire_payload(result), headers=reply)
+                if saving:
+                    entry = archive.SavedResult(VERSION, version, result["schema_version"],
+                                                result["content_digest"], raw, payload.body)
+                    try:
+                        payload.headers["X-IMS-Saved-Result"] = archive.save(archive_path, entry)
+                        payload.headers["X-IMS-Archive-Schema"] = archive.SCHEMA
+                    except archive.ArchiveError as exc:
+                        return archive_error(str(exc), 503)
+                return payload
             finally:
                 gate.release()
         return await run_in_threadpool(work)
@@ -108,4 +145,5 @@ def create_market_app() -> Starlette:
         Route("/workshop-case", preset, methods=["POST"]), Route("/reference-case", reference_preset, methods=["POST"]),
         Route("/shock-case", shock_preset, methods=["POST"]), Route("/shock-source", shock_source, methods=["POST"]), Route("/calculate", action, methods=["POST"]),
         Route("/explore", action, methods=["POST"]),
+        Route("/results/{run_id}/source.json", open_result), Route("/results/{run_id}", open_result),
         Route("/export.xlsx", action, methods=["POST"]), Route("/source.json", action, methods=["POST"])])
